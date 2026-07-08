@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Hex Calculator With Reliable Copy</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:900px;margin:20px auto;padding:20px}
+input,select,button,textarea{width:100%;padding:10px;margin:6px 0;box-sizing:border-box}
+textarea{height:90px}
+button{cursor:pointer}
+#status{margin-top:10px;font-weight:bold}
+</style>
+</head>
+<body>
+<h2>Large Hex Calculator</h2>
+
+<input id="a" placeholder="First Hex Number">
+<select id="op">
+<option value="+">+</option>
+<option value="-">-</option>
+<option value="*">*</option>
+<option value="/">/</option>
+</select>
+<input id="b" placeholder="Second Hex Number">
+
+<button onclick="calc()">Calculate</button>
+
+<h3>HEX Equation</h3>
+<textarea id="hexEq" readonly></textarea>
+<button onclick="copyText('hexEq')">Copy Full HEX Equation</button>
+
+<h3>DEC Equation</h3>
+<textarea id="decEq" readonly></textarea>
+<button onclick="copyText('decEq')">Copy Full DEC Equation</button>
+
+<div id="status"></div>
+
+<script>
+function parseHex(str){
+ str=str.trim();
+ let neg=false;
+ if(str.startsWith("-")){neg=true;str=str.substring(1);}
+ if(str.toLowerCase().startsWith("0x")) str=str.substring(2);
+ let v=BigInt("0x"+str);
+ return neg?-v:v;
+}
+
+function toHex(v){
+ return v<0n ? "-" + (-v).toString(16).toUpperCase() : v.toString(16).toUpperCase();
+}
+
+function calc(){
+ try{
+   const aTxt=document.getElementById('a').value.trim().toUpperCase();
+   const bTxt=document.getElementById('b').value.trim().toUpperCase();
+   const op=document.getElementById('op').value;
+
+   const a=parseHex(aTxt);
+   const b=parseHex(bTxt);
+
+   let r;
+   if(op==='+') r=a+b;
+   if(op==='-') r=a-b;
+   if(op==='*') r=a*b;
+   if(op==='/'){
+      if(b===0n) throw Error();
+      r=a/b;
+   }
+
+   document.getElementById('hexEq').value =
+      aTxt + " " + op + " " + bTxt + " = " + toHex(r);
+
+   document.getElementById('decEq').value =
+      a.toString() + " " + op + " " + b.toString() + " = " + r.toString();
+
+ }catch(e){
+   document.getElementById('hexEq').value='Invalid Input';
+   document.getElementById('decEq').value='';
+ }
+}
+
+function copyText(id){
+ const el=document.getElementById(id);
+
+ el.removeAttribute('readonly');
+ el.select();
+ el.setSelectionRange(0, 999999);
+
+ let success=false;
+ try{
+   success=document.execCommand('copy');
+ }catch(e){}
+
+ el.setAttribute('readonly', true);
+
+ document.getElementById('status').innerText =
+   success ? 'Copied to clipboard.' : 'Copy failed. Press Ctrl+C after selecting text.';
+}
+</script>
+</body>
+</html>
